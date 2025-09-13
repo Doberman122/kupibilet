@@ -1,0 +1,279 @@
+_format_version: "3.0"
+
+services:
+  - name: flight-search-service
+    url: http://flight-search-service:8080
+    routes:
+      - name: flight-search-routes
+        paths:
+          - /api/v1/search
+          - /api/v1/airports
+          - /api/v1/airlines
+          - /api/v1/fares
+        methods:
+          - GET
+        strip_path: false
+
+  - name: booking-service
+    url: http://booking-service:8080
+    routes:
+      - name: booking-routes
+        paths:
+          - /api/v1/bookings
+          - /api/v1/exchanges
+          - /api/v1/refunds
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: false
+
+  - name: payment-service
+    url: http://payment-service:8080
+    routes:
+      - name: payment-routes
+        paths:
+          - /api/v1/payments
+          - /api/v1/payment-methods
+          - /api/v1/refunds
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: false
+
+  - name: notification-service
+    url: http://notification-service:8080
+    routes:
+      - name: notification-routes
+        paths:
+          - /api/v1/notifications
+          - /api/v1/templates
+          - /api/v1/preferences
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: false
+
+  - name: user-service
+    url: http://user-service:8080
+    routes:
+      - name: user-routes
+        paths:
+          - /api/v1/auth
+          - /api/v1/users
+          - /api/v1/loyalty
+          - /api/v1/sessions
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: false
+
+plugins:
+  - name: rate-limiting
+    config:
+      minute: 100
+      hour: 1000
+      policy: redis
+      redis_host: redis-service
+      redis_port: 6379
+    service: flight-search-service
+
+  - name: rate-limiting
+    config:
+      minute: 50
+      hour: 500
+      policy: redis
+      redis_host: redis-service
+      redis_port: 6379
+    service: booking-service
+
+  - name: rate-limiting
+    config:
+      minute: 30
+      hour: 300
+      policy: redis
+      redis_host: redis-service
+      redis_port: 6379
+    service: payment-service
+
+  - name: cors
+    config:
+      origins:
+        - "https://kupibitlet.com"
+        - "https://app.kupibitlet.com"
+        - "https://admin.kupibitlet.com"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-MD5
+        - Content-Type
+        - Date
+        - Authorization
+      exposed_headers:
+        - X-Auth-Token
+      credentials: true
+      max_age: 3600
+    service: flight-search-service
+
+  - name: cors
+    config:
+      origins:
+        - "https://kupibitlet.com"
+        - "https://app.kupibitlet.com"
+        - "https://admin.kupibitlet.com"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-MD5
+        - Content-Type
+        - Date
+        - Authorization
+      exposed_headers:
+        - X-Auth-Token
+      credentials: true
+      max_age: 3600
+    service: booking-service
+
+  - name: cors
+    config:
+      origins:
+        - "https://kupibitlet.com"
+        - "https://app.kupibitlet.com"
+        - "https://admin.kupibitlet.com"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-MD5
+        - Content-Type
+        - Date
+        - Authorization
+      exposed_headers:
+        - X-Auth-Token
+      credentials: true
+      max_age: 3600
+    service: payment-service
+
+  - name: cors
+    config:
+      origins:
+        - "https://kupibitlet.com"
+        - "https://app.kupibitlet.com"
+        - "https://admin.kupibitlet.com"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-MD5
+        - Content-Type
+        - Date
+        - Authorization
+      exposed_headers:
+        - X-Auth-Token
+      credentials: true
+      max_age: 3600
+    service: notification-service
+
+  - name: cors
+    config:
+      origins:
+        - "https://kupibitlet.com"
+        - "https://app.kupibitlet.com"
+        - "https://admin.kupibitlet.com"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-MD5
+        - Content-Type
+        - Date
+        - Authorization
+      exposed_headers:
+        - X-Auth-Token
+      credentials: true
+      max_age: 3600
+    service: user-service
+
+  - name: prometheus
+    config:
+      per_consumer: true
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true
+    service: flight-search-service
+
+  - name: prometheus
+    config:
+      per_consumer: true
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true
+    service: booking-service
+
+  - name: prometheus
+    config:
+      per_consumer: true
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true
+    service: payment-service
+
+  - name: prometheus
+    config:
+      per_consumer: true
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true
+    service: notification-service
+
+  - name: prometheus
+    config:
+      per_consumer: true
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true
+    service: user-service

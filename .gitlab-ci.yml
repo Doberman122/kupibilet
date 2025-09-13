@@ -1,0 +1,327 @@
+stages:
+  - test
+  - build
+  - security
+  - deploy
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+  REGISTRY: $CI_REGISTRY_IMAGE
+  POSTGRES_DB: kupibitlet_test
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+
+# Тестирование
+test:flight-search-service:
+  stage: test
+  image: golang:1.21
+  services:
+    - postgres:15
+    - redis:7-alpine
+  variables:
+    POSTGRES_DB: kupibitlet_test
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DB_HOST: postgres
+    DB_PORT: 5432
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  before_script:
+    - cd services/flight-search-service
+    - go mod download
+  script:
+    - go test -v ./...
+    - go test -race -v ./...
+    - go test -coverprofile=coverage.out ./...
+    - go tool cover -html=coverage.out -o coverage.html
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/flight-search-service/coverage.xml
+    paths:
+      - services/flight-search-service/coverage.html
+  coverage: '/coverage: \d+\.\d+% of statements/'
+
+test:booking-service:
+  stage: test
+  image: golang:1.21
+  services:
+    - postgres:15
+    - redis:7-alpine
+  variables:
+    POSTGRES_DB: kupibitlet_test
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DB_HOST: postgres
+    DB_PORT: 5432
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  before_script:
+    - cd services/booking-service
+    - go mod download
+  script:
+    - go test -v ./...
+    - go test -race -v ./...
+    - go test -coverprofile=coverage.out ./...
+    - go tool cover -html=coverage.out -o coverage.html
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/booking-service/coverage.xml
+    paths:
+      - services/booking-service/coverage.html
+
+test:payment-service:
+  stage: test
+  image: golang:1.21
+  services:
+    - postgres:15
+    - redis:7-alpine
+  variables:
+    POSTGRES_DB: kupibitlet_test
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DB_HOST: postgres
+    DB_PORT: 5432
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  before_script:
+    - cd services/payment-service
+    - go mod download
+  script:
+    - go test -v ./...
+    - go test -race -v ./...
+    - go test -coverprofile=coverage.out ./...
+    - go tool cover -html=coverage.out -o coverage.html
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/payment-service/coverage.xml
+    paths:
+      - services/payment-service/coverage.html
+
+test:notification-service:
+  stage: test
+  image: golang:1.21
+  services:
+    - postgres:15
+    - redis:7-alpine
+  variables:
+    POSTGRES_DB: kupibitlet_test
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DB_HOST: postgres
+    DB_PORT: 5432
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  before_script:
+    - cd services/notification-service
+    - go mod download
+  script:
+    - go test -v ./...
+    - go test -race -v ./...
+    - go test -coverprofile=coverage.out ./...
+    - go tool cover -html=coverage.out -o coverage.html
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/notification-service/coverage.xml
+    paths:
+      - services/notification-service/coverage.html
+
+test:user-service:
+  stage: test
+  image: golang:1.21
+  services:
+    - postgres:15
+    - redis:7-alpine
+  variables:
+    POSTGRES_DB: kupibitlet_test
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DB_HOST: postgres
+    DB_PORT: 5432
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  before_script:
+    - cd services/user-service
+    - go mod download
+  script:
+    - go test -v ./...
+    - go test -race -v ./...
+    - go test -coverprofile=coverage.out ./...
+    - go tool cover -html=coverage.out -o coverage.html
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: services/user-service/coverage.xml
+    paths:
+      - services/user-service/coverage.html
+
+# Сборка Docker образов
+build:flight-search-service:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - cd services/flight-search-service
+    - docker build -t $REGISTRY/flight-search-service:$CI_COMMIT_SHA .
+    - docker push $REGISTRY/flight-search-service:$CI_COMMIT_SHA
+    - docker tag $REGISTRY/flight-search-service:$CI_COMMIT_SHA $REGISTRY/flight-search-service:latest
+    - docker push $REGISTRY/flight-search-service:latest
+  only:
+    - main
+    - develop
+
+build:booking-service:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - cd services/booking-service
+    - docker build -t $REGISTRY/booking-service:$CI_COMMIT_SHA .
+    - docker push $REGISTRY/booking-service:$CI_COMMIT_SHA
+    - docker tag $REGISTRY/booking-service:$CI_COMMIT_SHA $REGISTRY/booking-service:latest
+    - docker push $REGISTRY/booking-service:latest
+  only:
+    - main
+    - develop
+
+build:payment-service:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - cd services/payment-service
+    - docker build -t $REGISTRY/payment-service:$CI_COMMIT_SHA .
+    - docker push $REGISTRY/payment-service:$CI_COMMIT_SHA
+    - docker tag $REGISTRY/payment-service:$CI_COMMIT_SHA $REGISTRY/payment-service:latest
+    - docker push $REGISTRY/payment-service:latest
+  only:
+    - main
+    - develop
+
+build:notification-service:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - cd services/notification-service
+    - docker build -t $REGISTRY/notification-service:$CI_COMMIT_SHA .
+    - docker push $REGISTRY/notification-service:$CI_COMMIT_SHA
+    - docker tag $REGISTRY/notification-service:$CI_COMMIT_SHA $REGISTRY/notification-service:latest
+    - docker push $REGISTRY/notification-service:latest
+  only:
+    - main
+    - develop
+
+build:user-service:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - cd services/user-service
+    - docker build -t $REGISTRY/user-service:$CI_COMMIT_SHA .
+    - docker push $REGISTRY/user-service:$CI_COMMIT_SHA
+    - docker tag $REGISTRY/user-service:$CI_COMMIT_SHA $REGISTRY/user-service:latest
+    - docker push $REGISTRY/user-service:latest
+  only:
+    - main
+    - develop
+
+# Сканирование безопасности
+security:gosec:
+  stage: security
+  image: securecodewarrior/gosec:latest
+  script:
+    - gosec -fmt sarif -out gosec-results.sarif ./...
+  artifacts:
+    reports:
+      sast: gosec-results.sarif
+  allow_failure: true
+
+security:trivy:
+  stage: security
+  image: aquasec/trivy:latest
+  script:
+    - trivy fs --format sarif --output trivy-results.sarif ./
+  artifacts:
+    reports:
+      sast: trivy-results.sarif
+  allow_failure: true
+
+# Деплой в staging
+deploy:staging:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  script:
+    - kubectl config use-context staging
+    - kubectl apply -f k8s/namespace.yaml
+    - kubectl apply -f k8s/configmap.yaml
+    - kubectl apply -f k8s/secrets.yaml
+    - kubectl apply -f k8s/postgres-deployment.yaml
+    - kubectl apply -f k8s/redis-deployment.yaml
+    - kubectl apply -f k8s/flight-search-service.yaml
+    - kubectl apply -f k8s/booking-service.yaml
+    - kubectl apply -f k8s/payment-service.yaml
+    - kubectl apply -f k8s/notification-service.yaml
+    - kubectl apply -f k8s/user-service.yaml
+    - kubectl rollout status deployment/flight-search-service -n kupibitlet
+    - kubectl rollout status deployment/booking-service -n kupibitlet
+    - kubectl rollout status deployment/payment-service -n kupibitlet
+    - kubectl rollout status deployment/notification-service -n kupibitlet
+    - kubectl rollout status deployment/user-service -n kupibitlet
+  environment:
+    name: staging
+    url: https://staging.kupibitlet.com
+  only:
+    - develop
+
+# Деплой в production
+deploy:production:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  script:
+    - kubectl config use-context production
+    - kubectl apply -f k8s/namespace.yaml
+    - kubectl apply -f k8s/configmap.yaml
+    - kubectl apply -f k8s/secrets.yaml
+    - kubectl apply -f k8s/postgres-deployment.yaml
+    - kubectl apply -f k8s/redis-deployment.yaml
+    - kubectl apply -f k8s/flight-search-service.yaml
+    - kubectl apply -f k8s/booking-service.yaml
+    - kubectl apply -f k8s/payment-service.yaml
+    - kubectl apply -f k8s/notification-service.yaml
+    - kubectl apply -f k8s/user-service.yaml
+    - kubectl rollout status deployment/flight-search-service -n kupibitlet
+    - kubectl rollout status deployment/booking-service -n kupibitlet
+    - kubectl rollout status deployment/payment-service -n kupibitlet
+    - kubectl rollout status deployment/notification-service -n kupibitlet
+    - kubectl rollout status deployment/user-service -n kupibitlet
+  environment:
+    name: production
+    url: https://kupibitlet.com
+  only:
+    - main
+  when: manual

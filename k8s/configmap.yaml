@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kupibitlet-config
+  namespace: kupibitlet
+data:
+  # Database configuration
+  DB_HOST: "postgres-service"
+  DB_PORT: "5432"
+  DB_NAME: "kupibitlet"
+  DB_USER: "postgres"
+  DB_PASSWORD: "postgres"
+  
+  # Redis configuration
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ""
+  
+  # Kafka configuration
+  KAFKA_BROKERS: "kafka-service:9092"
+  
+  # Service ports
+  FLIGHT_SEARCH_PORT: "8080"
+  BOOKING_PORT: "8080"
+  PAYMENT_PORT: "8080"
+  NOTIFICATION_PORT: "8080"
+  USER_PORT: "8080"
+  
+  # External services
+  AMADEUS_API_URL: "https://api.amadeus.com"
+  SABRE_API_URL: "https://api.sabre.com"
+  
+  # Email configuration
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_USERNAME: "noreply@kupibitlet.com"
+  
+  # SMS configuration
+  SMS_PROVIDER: "twilio"
+  TWILIO_ACCOUNT_SID: "your_twilio_sid"
+  TWILIO_AUTH_TOKEN: "your_twilio_token"
+  
+  # Push notification configuration
+  FCM_SERVER_KEY: "your_fcm_server_key"
+  
+  # Payment providers
+  STRIPE_SECRET_KEY: "sk_test_your_stripe_key"
+  PAYPAL_CLIENT_ID: "your_paypal_client_id"
+  PAYPAL_CLIENT_SECRET: "your_paypal_secret"

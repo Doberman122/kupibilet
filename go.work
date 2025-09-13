@@ -1,0 +1,10 @@
+go 1.25.1
+
+use (
+	.
+	./services/booking-service
+	./services/flight-search-service
+	./services/notification-service
+	./services/payment-service
+	./services/user-service
+)
